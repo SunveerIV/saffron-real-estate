@@ -27,25 +27,22 @@ func NewUserRepository(
 }
 
 func (r *UserRepository) NewUser(ctx context.Context, email string) (model.User, error) {
-	emailExists, err := r.EmailExists(ctx, email)
-	if err != nil {
-		return model.User{}, err
-	}
-
-	if emailExists {
-		return model.User{}, ErrEmailConflict
-	}
-
-	const createUserQuery = `
+	const query = `
 		INSERT INTO users(email) VALUES ($1)
+		ON CONFLICT (email) DO NOTHING
+		RETURNING *
 	`
 
-	_, err = r.pool.Exec(ctx, createUserQuery, email)
+	rows, err := r.pool.Query(ctx, query, email)
 	if err != nil {
 		return model.User{}, err
 	}
 
-	return r.userFromEmail(ctx, email)
+	user, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[model.User])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return model.User{}, ErrEmailConflict
+	}
+	return user, err
 }
 
 func (r *UserRepository) GetUser(ctx context.Context, email string) (model.User, error) {
