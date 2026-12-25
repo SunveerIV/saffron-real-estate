@@ -46,29 +46,33 @@ func newDatabaseName() string {
 }
 
 func NewTestDB(t *testing.T) *pgxpool.Pool {
+	t.Helper()
+
 	testPool, err := db.PoolWithName(Ctx, adminPool, newDatabaseName())
 	if err != nil {
-		log.Fatalf("unable to retrieve database main database: %v", err)
+		t.Fatalf("unable to create test database: %v", err)
 	}
 	t.Cleanup(func() {
-		deleteTestDB(testPool)
+		deleteTestDB(t, testPool)
 	})
 
 	err = db.RunMigrations(testPool)
 	if err != nil {
-		log.Fatalf("unable to migrate database: %v", err)
+		t.Fatalf("unable to migrate database: %v", err)
 	}
 
 	return testPool
 }
 
-func deleteTestDB(pool *pgxpool.Pool) {
+func deleteTestDB(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+
 	name := pool.Config().ConnConfig.Database
 	pool.Close()
 
 	query := "DROP DATABASE " + pgx.Identifier{name}.Sanitize()
 	_, err := adminPool.Exec(Ctx, query)
 	if err != nil {
-		log.Fatalf("unable to delete test database: %v", err)
+		t.Fatalf("unable to delete test database: %v", err)
 	}
 }
