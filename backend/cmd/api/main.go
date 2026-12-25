@@ -8,13 +8,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"saffronreal.estate/backend/internal/app"
-
-	_ "github.com/lib/pq"
-
 	"saffronreal.estate/backend/internal/config"
 	"saffronreal.estate/backend/internal/db"
-
-	_ "github.com/golang-migrate/migrate/v4/source/file"
 )
 
 func main() {
