@@ -19,6 +19,9 @@ func PoolWithName(
 		"SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname = $1)",
 		name,
 	).Scan(&exists)
+	if err != nil {
+		return nil, fmt.Errorf("failed to check if the database exists: %w", err)
+	}
 
 	if !exists {
 		_, err := adminPool.Exec(ctx, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize())
