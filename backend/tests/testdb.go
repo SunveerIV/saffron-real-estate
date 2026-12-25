@@ -50,15 +50,14 @@ func NewTestDB(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		log.Fatalf("unable to retrieve database main database: %v", err)
 	}
+	t.Cleanup(func() {
+		deleteTestDB(testPool)
+	})
 
 	err = db.RunMigrations(testPool)
 	if err != nil {
 		log.Fatalf("unable to migrate database: %v", err)
 	}
-
-	t.Cleanup(func() {
-		defer deleteTestDB(testPool)
-	})
 
 	return testPool
 }
