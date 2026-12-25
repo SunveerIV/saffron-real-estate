@@ -32,14 +32,9 @@ func run() error {
 		return fmt.Errorf("unable to load config: %v", err)
 	}
 
-	pgxcfg, err := pgxpool.ParseConfig(cfg.DatabaseURL)
+	adminPool, err := pgxpool.New(ctx, cfg.DatabaseURL)
 	if err != nil {
-		return fmt.Errorf("unable to parse config: %v", err)
-	}
-
-	adminPool, err := pgxpool.NewWithConfig(ctx, pgxcfg)
-	if err != nil {
-		return fmt.Errorf("unable to connect to database: %v", err)
+		return fmt.Errorf("unable to create admin pool: %w", err)
 	}
 	defer adminPool.Close()
 
