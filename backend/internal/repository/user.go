@@ -36,7 +36,6 @@ func (r *UserRepository) GetOrCreateUser(ctx context.Context, email string) (mod
 		SELECT * FROM inserted
 		UNION ALL
 		SELECT * FROM users WHERE email = $1
-		LIMIT 1;
 	`
 
 	rows, err := r.pool.Query(ctx, query, email)
