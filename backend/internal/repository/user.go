@@ -61,18 +61,3 @@ func (r *UserRepository) GetUser(ctx context.Context, email string) (model.User,
 	}
 	return user, err
 }
-
-func (r *UserRepository) EmailExists(ctx context.Context, email string) (bool, error) {
-	const userExistsQuery = `
-		SELECT EXISTS (
-			SELECT * FROM users WHERE email = $1
-		);
-	`
-	var emailExists bool
-	err := r.pool.QueryRow(ctx, userExistsQuery, email).Scan(&emailExists)
-	if err != nil {
-		return false, err
-	}
-
-	return emailExists, nil
-}
