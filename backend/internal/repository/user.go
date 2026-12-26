@@ -46,29 +46,20 @@ func (r *UserRepository) NewUser(ctx context.Context, email string) (model.User,
 }
 
 func (r *UserRepository) GetUser(ctx context.Context, email string) (model.User, error) {
-	emailExists, err := r.EmailExists(ctx, email)
-	if err != nil {
-		return model.User{}, err
-	}
-
-	if !emailExists {
-		return model.User{}, ErrUserNotFound
-	}
-
-	return r.userFromEmail(ctx, email)
-}
-
-func (r *UserRepository) userFromEmail(ctx context.Context, email string) (model.User, error) {
-	const userFromEmailQuery = `
-		SELECT * FROM users WHERE email = $1 LIMIT 1
+	const query = `
+		SELECT * FROM users WHERE email = $1
 	`
 
-	rows, err := r.pool.Query(ctx, userFromEmailQuery, email)
+	rows, err := r.pool.Query(ctx, query, email)
 	if err != nil {
 		return model.User{}, err
 	}
 
-	return pgx.CollectOneRow(rows, pgx.RowToStructByName[model.User])
+	user, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[model.User])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return model.User{}, ErrUserNotFound
+	}
+	return user, err
 }
 
 func (r *UserRepository) EmailExists(ctx context.Context, email string) (bool, error) {
