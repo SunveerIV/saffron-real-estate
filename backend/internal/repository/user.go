@@ -26,11 +26,17 @@ func NewUserRepository(
 	}
 }
 
-func (r *UserRepository) NewUser(ctx context.Context, email string) (model.User, error) {
+func (r *UserRepository) GetOrCreateUser(ctx context.Context, email string) (model.User, error) {
 	const query = `
-		INSERT INTO users(email) VALUES ($1)
-		ON CONFLICT (email) DO NOTHING
-		RETURNING *
+		WITH inserted AS (
+			INSERT INTO users(email) VALUES ($1)
+			ON CONFLICT (email) DO NOTHING
+			RETURNING *
+		)
+		SELECT * FROM inserted
+		UNION ALL
+		SELECT * FROM users WHERE email = $1
+		LIMIT 1;
 	`
 
 	rows, err := r.pool.Query(ctx, query, email)

@@ -33,7 +33,7 @@ func (s *UserService) Create(ctx context.Context, email string) (model.User, err
 
 	email = strings.ToLower(email)
 
-	return s.users.NewUser(ctx, email)
+	return s.users.GetOrCreateUser(ctx, email)
 }
 
 func (s *UserService) Get(ctx context.Context, email string) (model.User, error) {

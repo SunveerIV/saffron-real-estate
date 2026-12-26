@@ -13,7 +13,7 @@ func TestNewUserNoCollision(t *testing.T) {
 	r := NewUserRepository(pool)
 	email := "user@example.com"
 
-	user, err := r.NewUser(tests.Ctx, email)
+	user, err := r.GetOrCreateUser(tests.Ctx, email)
 	require.NoError(t, err)
 	assert.True(t, user.Id.Valid)
 	assert.Equal(t, email, user.Email)
@@ -25,7 +25,7 @@ func TestGetUser(t *testing.T) {
 	r := NewUserRepository(pool)
 	email := "user@example.com"
 
-	created, err := r.NewUser(tests.Ctx, email)
+	created, err := r.GetOrCreateUser(tests.Ctx, email)
 	require.NoError(t, err)
 
 	user, err := r.GetUser(tests.Ctx, email)
@@ -38,11 +38,14 @@ func TestNewUserWithCollision(t *testing.T) {
 	r := NewUserRepository(pool)
 	email := "user@example.com"
 
-	_, err := r.NewUser(tests.Ctx, email)
+	user, err := r.GetOrCreateUser(tests.Ctx, email)
 	require.NoError(t, err)
+	id := user.Id
 
-	_, err = r.NewUser(tests.Ctx, email)
-	assert.ErrorIs(t, err, ErrEmailConflict)
+	user, err = r.GetOrCreateUser(tests.Ctx, email)
+	require.NoError(t, err)
+	assert.Equal(t, id, user.Id)
+
 }
 
 func TestUserNotFound(t *testing.T) {

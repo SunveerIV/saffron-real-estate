@@ -16,7 +16,7 @@ func TestNewHouseBuyRequest(t *testing.T) {
 	ur := NewUserRepository(pool)
 	hr := NewHouseBuyRequestRepository(pool)
 
-	user, _ := ur.NewUser(tests.Ctx, "email@example.com")
+	user, _ := ur.GetOrCreateUser(tests.Ctx, "email@example.com")
 
 	params := CreateHouseBuyRequestParams{
 		UserId:            user.Id,
@@ -44,9 +44,9 @@ func TestGetHouseBuyRequests(t *testing.T) {
 		users := NewUserRepository(pool)
 		requests := NewHouseBuyRequestRepository(pool)
 
-		user, err := users.NewUser(tests.Ctx, "buyer@example.com")
+		user, err := users.GetOrCreateUser(tests.Ctx, "buyer@example.com")
 		require.NoError(t, err)
-		otherUser, err := users.NewUser(tests.Ctx, "other@example.com")
+		otherUser, err := users.GetOrCreateUser(tests.Ctx, "other@example.com")
 		require.NoError(t, err)
 
 		_, err = requests.NewHouseBuyRequest(tests.Ctx, CreateHouseBuyRequestParams{
