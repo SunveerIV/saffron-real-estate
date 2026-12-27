@@ -49,10 +49,7 @@ func (s *HouseBuyRequestService) Create(
 		return model.HouseBuyRequest{}, err
 	}
 
-	user, err := s.users.Get(ctx, params.Email)
-	if errors.Is(err, repository.ErrUserNotFound) {
-		user, err = s.users.Create(ctx, params.Email)
-	}
+	user, err := s.users.Create(ctx, params.Email)
 	if err != nil {
 		return model.HouseBuyRequest{}, err
 	}
