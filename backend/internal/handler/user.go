@@ -7,73 +7,7 @@ import (
 	"saffronreal.estate/backend/internal/repository"
 	"saffronreal.estate/backend/internal/response"
 	"saffronreal.estate/backend/internal/service"
-	"saffronreal.estate/backend/internal/util"
 )
-
-type UserHandler struct {
-	users *service.UserService
-}
-
-func NewUserHandler(
-	users *service.UserService,
-) *UserHandler {
-	return &UserHandler{
-		users: users,
-	}
-}
-
-type createUserRequest struct {
-	Email string `json:"email"`
-}
-
-type getUserRequest struct {
-	Email string `json:"email"`
-}
-
-func (h *UserHandler) Create(
-	w http.ResponseWriter,
-	r *http.Request,
-) {
-	var request createUserRequest
-
-	err := util.DecodeJSON(w, r, &request)
-	if err != nil {
-		writeUserError(w, err)
-		return
-	}
-
-	user, err := h.users.Create(
-		r.Context(),
-		request.Email,
-	)
-	if err != nil {
-		writeUserError(w, err)
-		return
-	}
-
-	response.JSON(w, http.StatusCreated, user)
-}
-
-func (h *UserHandler) GetByEmail(
-	w http.ResponseWriter,
-	r *http.Request,
-) {
-	var request getUserRequest
-
-	err := util.DecodeJSON(w, r, &request)
-	if err != nil {
-		writeUserError(w, err)
-		return
-	}
-
-	user, err := h.users.Get(r.Context(), request.Email)
-	if err != nil {
-		writeUserError(w, err)
-		return
-	}
-
-	response.JSON(w, http.StatusOK, user)
-}
 
 func writeUserError(
 	w http.ResponseWriter,
