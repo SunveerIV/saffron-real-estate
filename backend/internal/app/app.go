@@ -14,6 +14,10 @@ func New(pool *pgxpool.Pool) http.Handler {
 	userService := service.NewUserService(userRepository)
 	userHandler := handler.NewUserHandler(userService)
 
+	buyRequests := repository.NewHouseBuyRequestRepository(pool)
+	buyRequestService := service.NewHouseBuyRequestService(buyRequests, userService)
+	buyRequestHandler := handler.NewHouseBuyRequestHandler(buyRequestService)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc(
@@ -24,6 +28,11 @@ func New(pool *pgxpool.Pool) http.Handler {
 	mux.HandleFunc(
 		"GET /api/v1/users/{id}",
 		userHandler.GetByEmail,
+	)
+
+	mux.HandleFunc(
+		"POST /api/v1/house-buy-requests",
+		buyRequestHandler.NewBuyRequest,
 	)
 
 	var root http.Handler = mux
