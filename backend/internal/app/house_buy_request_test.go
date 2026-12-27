@@ -47,6 +47,7 @@ func TestBuyRequestBadInput(t *testing.T) {
 		{`{}`, "invalid_address"},
 		{`{"address":"A","first_name":"Sam","last_name":"Lee","price_offered_cents":-1}`, "invalid_price_offered_cents"},
 		{`{"address":"A","first_name":"Sam","last_name":"Lee"}`, "invalid_email"},
+		{`{"email":"buyer@example.com","first_name":"Sam","last_name":"Lee","address":"123 Main St","price_offered_cents":12345678,"comments":"` + tests.NCharString(201) + `"}`, "invalid_comments"},
 	} {
 		t.Run(tc.code, func(t *testing.T) {
 			w := httptest.NewRecorder()
