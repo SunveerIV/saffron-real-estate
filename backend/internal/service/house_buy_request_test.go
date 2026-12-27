@@ -55,10 +55,13 @@ func TestParams(t *testing.T) {
 	_, err = hbrs.Create(tests.Ctx, params)
 	assert.NoError(t, err)
 
-	params.Comments = "........................................................................................................................................................................................................."
+	params.Comments = tests.NCharString(201)
 	_, err = hbrs.Create(tests.Ctx, params)
 	assert.ErrorIs(t, err, ErrInvalidComments)
-	params.Comments = ""
+	params.Comments = tests.NCharString(200)
+	_, err = hbrs.Create(tests.Ctx, params)
+	assert.NoError(t, err)
+	params.Comments = tests.NCharString(0)
 	_, err = hbrs.Create(tests.Ctx, params)
 	assert.NoError(t, err)
 
