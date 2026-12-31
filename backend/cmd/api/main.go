@@ -54,12 +54,6 @@ func run() error {
 		Handler: handler,
 	}
 
-	serverErrors := make(chan error, 1)
-
-	go func() {
-		log.Printf("HTTP server listening on %s", server.Addr)
-		serverErrors <- server.ListenAndServe()
-	}()
-
-	return <-serverErrors
+	log.Printf("HTTP server listening on %s", server.Addr)
+	return server.ListenAndServe()
 }
