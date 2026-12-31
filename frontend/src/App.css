@@ -1,0 +1,17 @@
+main, form, .pair { display: grid; gap: 18px }
+main { grid-template-columns: 1.2fr 1fr; align-items: start }
+.pair { grid-template-columns: 1fr 1fr }
+section { background: white; border: 1px solid #dedfd6; border-radius: 16px; padding: clamp(18px, 3vw, 32px); min-width: 0 }
+label { font-size: 14px; font-weight: 600; min-width: 0 }
+input, textarea, button { width: 100%; font: 16px system-ui; padding: 12px; border: 1px solid #b7c4bd; border-radius: 8px; color: inherit }
+input, textarea { display: block; margin-top: 6px }
+textarea { resize: vertical }
+button { background: #184b40; color: white; font-weight: 600; cursor: pointer; border: none }
+#lookup button { background: #ffd080; color: #183e36 }
+button:hover { filter: brightness(.94) }
+button:disabled { opacity: .6; cursor: wait }
+p { margin: 14px 0 0; font-size: 14px; color: #52665f }
+p:empty { display: none }
+article { border-top: 1px solid #dedfd6; margin-top: 18px; padding-top: 16px; overflow-wrap: anywhere }
+article p { margin-top: 5px; white-space: pre-wrap }
+@media (max-width: 730px) { main { grid-template-columns: 1fr } }
