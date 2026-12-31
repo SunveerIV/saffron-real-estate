@@ -1,6 +1,7 @@
 package service
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -139,4 +140,35 @@ func TestMultipleBuyRequestsOnSameUser(t *testing.T) {
 	requests, err = hbrs.GetHouseBuyRequests(tests.Ctx, email)
 	assert.NoError(t, err)
 	assert.Equal(t, 2, len(requests))
+}
+
+func TestHouseBuyRequestLengthLimits(t *testing.T) {
+	valid := CreateHouseBuyRequestParams{
+		FirstName:         " " + strings.Repeat("É", 20) + " ",
+		LastName:          " " + strings.Repeat("李", 20) + " ",
+		Address:           " " + strings.Repeat("街", 200) + " ",
+		Comments:          strings.Repeat("é", 200),
+		PriceOfferedCents: 0,
+	}
+	assert.NoError(t, validateHouseBuyRequest(valid))
+
+	for _, tc := range []struct {
+		name   string
+		change func(*CreateHouseBuyRequestParams)
+		want   error
+	}{
+		{"blank first name", func(p *CreateHouseBuyRequestParams) { p.FirstName = "   " }, ErrInvalidFirstName},
+		{"blank last name", func(p *CreateHouseBuyRequestParams) { p.LastName = "   " }, ErrInvalidLastName},
+		{"blank address", func(p *CreateHouseBuyRequestParams) { p.Address = "   " }, ErrInvalidAddress},
+		{"20 character first name", func(p *CreateHouseBuyRequestParams) { p.FirstName = strings.Repeat("a", 21) }, ErrInvalidFirstName},
+		{"20 character last name", func(p *CreateHouseBuyRequestParams) { p.LastName = strings.Repeat("b", 21) }, ErrInvalidLastName},
+		{"200 character address", func(p *CreateHouseBuyRequestParams) { p.Address = strings.Repeat("c", 201) }, ErrInvalidAddress},
+		{"comments count trailing spaces", func(p *CreateHouseBuyRequestParams) { p.Comments += " " }, ErrInvalidComments},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			params := valid
+			tc.change(&params)
+			assert.ErrorIs(t, validateHouseBuyRequest(params), tc.want)
+		})
+	}
 }

@@ -67,6 +67,22 @@ func TestNewBuyRequestInvalidJSON(t *testing.T) {
 	}
 }
 
+func TestNewBuyRequestRequiresPrice(t *testing.T) {
+	for _, body := range []string{`{}`, `{"price_offered_cents":null}`} {
+		t.Run(body, func(t *testing.T) {
+			fake := &fakeBuyRequests{}
+			h := handler.NewHouseBuyRequestHandler(fake)
+			w := httptest.NewRecorder()
+			h.NewBuyRequest(w, httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body)))
+			require.Nil(t, fake.params)
+			require.Equal(t, http.StatusBadRequest, w.Code)
+			var result response.ErrorBody
+			require.NoError(t, json.Unmarshal(w.Body.Bytes(), &result))
+			require.Equal(t, "invalid_price_offered_cents", result.Error.Code)
+		})
+	}
+}
+
 func TestNewBuyRequestServiceErrors(t *testing.T) {
 	for _, tc := range []struct {
 		err    error
@@ -84,7 +100,7 @@ func TestNewBuyRequestServiceErrors(t *testing.T) {
 		t.Run(tc.code, func(t *testing.T) {
 			h := handler.NewHouseBuyRequestHandler(&fakeBuyRequests{err: tc.err})
 			w := httptest.NewRecorder()
-			h.NewBuyRequest(w, httptest.NewRequest(http.MethodPost, "/", strings.NewReader("{}")))
+			h.NewBuyRequest(w, httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"price_offered_cents":0}`)))
 			require.Equal(t, tc.status, w.Code)
 			var result response.ErrorBody
 			require.NoError(t, json.Unmarshal(w.Body.Bytes(), &result))
