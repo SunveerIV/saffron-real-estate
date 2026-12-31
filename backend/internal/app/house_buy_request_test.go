@@ -19,7 +19,10 @@ const buyRequestPath = "/api/v1/house-buy-requests"
 
 func TestPostHouseBuyRequest(t *testing.T) {
 	pool := tests.NewTestDB(t)
-	router := app.New(pool)
+	router, err := app.New(pool)
+	if err != nil {
+		t.Fatal(err)
+	}
 	body := `{"email":"buyer@example.com","first_name":"Sam","last_name":"Lee","address":"123 Main St","price_offered_cents":12345678,"comments":"Hello"}`
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, httptest.NewRequest(http.MethodPost, buyRequestPath, strings.NewReader(body)))
@@ -46,7 +49,10 @@ func TestPostHouseBuyRequest(t *testing.T) {
 }
 
 func TestBuyRequestBadInput(t *testing.T) {
-	router := app.New(tests.NewTestDB(t))
+	router, err := app.New(tests.NewTestDB(t))
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct{ body, code string }{
 		{`{"unknown":1}`, "invalid_json"},
 		{`{}`, "invalid_address"},

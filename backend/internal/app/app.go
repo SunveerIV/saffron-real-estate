@@ -11,7 +11,7 @@ import (
 	"saffronreal.estate/backend/internal/util"
 )
 
-func New(pool *pgxpool.Pool) http.Handler {
+func New(pool *pgxpool.Pool) (http.Handler, error) {
 	userRepository := repository.NewUserRepository(pool)
 	userService := service.NewUserService(userRepository)
 
@@ -20,13 +20,23 @@ func New(pool *pgxpool.Pool) http.Handler {
 	buyRequestHandler := handler.NewHouseBuyRequestHandler(buyRequestService)
 
 	mux := http.NewServeMux()
-	if dir, err := util.FindProjectRoot(); err == nil {
-		dist := filepath.Join(dir, "frontend", "dist")
-		mux.Handle("GET /assets/", http.FileServer(http.Dir(dist)))
-		mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFile(w, r, filepath.Join(dist, "index.html"))
-		})
+	rootDirectory, err := util.FindProjectRoot()
+	if err != nil {
+		return nil, err
 	}
+
+	dist := filepath.Join(rootDirectory, "frontend", "dist")
+	mux.Handle(
+		"GET /assets/",
+		http.FileServer(http.Dir(dist)),
+	)
+	mux.HandleFunc(
+		"GET /{$}",
+		func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFile(w, r, filepath.Join(dist, "index.html"))
+		},
+	)
+
 	mux.HandleFunc(
 		"GET /api/v1/house-buy-requests",
 		buyRequestHandler.GetHouseBuyRequests,
@@ -38,5 +48,5 @@ func New(pool *pgxpool.Pool) http.Handler {
 
 	var root http.Handler = mux
 
-	return root
+	return root, nil
 }

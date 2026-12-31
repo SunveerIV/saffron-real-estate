@@ -44,9 +44,14 @@ func run() error {
 		return fmt.Errorf("unable to migrate database: %v", err)
 	}
 
+	handler, err := app.New(mainPool)
+	if err != nil {
+		return fmt.Errorf("unable to create handler: %v", err)
+	}
+
 	server := &http.Server{
 		Addr:    ":" + cfg.Port,
-		Handler: app.New(mainPool),
+		Handler: handler,
 	}
 
 	serverErrors := make(chan error, 1)
