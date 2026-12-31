@@ -1,17 +1,10 @@
-
-
 CREATE TABLE house_buy_requests (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-
-    email TEXT NOT NULL,
-
-    first_name TEXT NOT NULL,
-
-    last_name TEXT NOT NULL,
-
-    address TEXT NOT NULL,
-
-    was_offered BOOLEAN DEFAULT false,
-
-    time_received TIMESTAMPTZ DEFAULT now()
+    user_id uuid NOT NULL REFERENCES users(id),
+    first_name TEXT NOT NULL CHECK (length(trim(first_name)) BETWEEN 1 AND 20),
+    last_name TEXT NOT NULL CHECK (length(trim(last_name)) BETWEEN 1 AND 20),
+    address TEXT NOT NULL CHECK (length(trim(address)) BETWEEN 1 AND 200),
+    time_received TIMESTAMPTZ DEFAULT now(),
+    price_offered_cents BIGINT NOT NULL CHECK (price_offered_cents >= 0),
+    comments TEXT CHECK (LENGTH(comments) <= 200)
 );

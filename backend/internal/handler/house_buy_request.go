@@ -33,7 +33,7 @@ type createHouseBuyRequest struct {
 	FirstName         string `json:"first_name"`
 	LastName          string `json:"last_name"`
 	Address           string `json:"address"`
-	PriceOfferedCents int64  `json:"price_offered_cents"`
+	PriceOfferedCents *int64 `json:"price_offered_cents"`
 	Comments          string `json:"comments"`
 }
 
@@ -49,7 +49,19 @@ func (h *HouseBuyRequestHandler) NewBuyRequest(
 		return
 	}
 
-	created, err := h.service.Create(r.Context(), service.CreateHouseBuyRequestParams(request))
+	if request.PriceOfferedCents == nil {
+		writeBuyRequestError(w, service.ErrInvalidPriceOfferedCents)
+		return
+	}
+
+	created, err := h.service.Create(r.Context(), service.CreateHouseBuyRequestParams{
+		Email:             request.Email,
+		FirstName:         request.FirstName,
+		LastName:          request.LastName,
+		Address:           request.Address,
+		PriceOfferedCents: *request.PriceOfferedCents,
+		Comments:          request.Comments,
+	})
 	if err != nil {
 		writeBuyRequestError(w, err)
 		return

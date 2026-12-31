@@ -3,6 +3,8 @@ package service
 import (
 	"context"
 	"errors"
+	"strings"
+	"unicode/utf8"
 
 	"saffronreal.estate/backend/internal/model"
 	"saffronreal.estate/backend/internal/repository"
@@ -14,10 +16,10 @@ type HouseBuyRequestService struct {
 }
 
 var (
-	ErrInvalidFirstName         = errors.New("first_name length must be nonzero")
-	ErrInvalidLastName          = errors.New("last_name length must be nonzero")
-	ErrInvalidAddress           = errors.New("address length must be nonzero")
-	ErrInvalidPriceOfferedCents = errors.New("price_offered_cents must be nonnegative")
+	ErrInvalidFirstName         = errors.New("first_name must contain 1 to 20 characters after trimming spaces")
+	ErrInvalidLastName          = errors.New("last_name must contain 1 to 20 characters after trimming spaces")
+	ErrInvalidAddress           = errors.New("address must contain 1 to 200 characters after trimming spaces")
+	ErrInvalidPriceOfferedCents = errors.New("price_offered_cents is required and must be nonnegative")
 	ErrInvalidComments          = errors.New("comments must not be more than 200 chars")
 )
 
@@ -82,19 +84,19 @@ func (s *HouseBuyRequestService) GetHouseBuyRequests(
 func validateHouseBuyRequest(
 	params CreateHouseBuyRequestParams,
 ) error {
-	if params.Address == "" {
+	if n := utf8.RuneCountInString(strings.Trim(params.Address, " ")); n == 0 || n > 200 {
 		return ErrInvalidAddress
 	}
 
-	if params.FirstName == "" {
+	if n := utf8.RuneCountInString(strings.Trim(params.FirstName, " ")); n == 0 || n > 20 {
 		return ErrInvalidFirstName
 	}
 
-	if params.LastName == "" {
+	if n := utf8.RuneCountInString(strings.Trim(params.LastName, " ")); n == 0 || n > 20 {
 		return ErrInvalidLastName
 	}
 
-	if len(params.Comments) > 200 {
+	if utf8.RuneCountInString(params.Comments) > 200 {
 		return ErrInvalidComments
 	}
 
