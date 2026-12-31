@@ -20,8 +20,8 @@ func New(pool *pgxpool.Pool) http.Handler {
 	buyRequestHandler := handler.NewHouseBuyRequestHandler(buyRequestService)
 
 	mux := http.NewServeMux()
-	if dir, err := util.FindBackendDirectory(); err == nil {
-		dist := filepath.Join(dir, "..", "frontend", "dist")
+	if dir, err := util.FindProjectRoot(); err == nil {
+		dist := filepath.Join(dir, "frontend", "dist")
 		mux.Handle("GET /assets/", http.FileServer(http.Dir(dist)))
 		mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, filepath.Join(dist, "index.html"))

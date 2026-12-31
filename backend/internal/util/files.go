@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 )
 
-func FindBackendDirectory() (string, error) {
+func FindProjectRoot() (string, error) {
 	if dir := os.Getenv("BACKEND_DIR"); dir != "" {
-		return dir, nil
+		return filepath.Dir(dir), nil
 	}
 
 	dir, err := os.Getwd()
@@ -18,7 +18,7 @@ func FindBackendDirectory() (string, error) {
 
 	for {
 		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir, nil
+			return filepath.Join(dir, ".."), nil
 		}
 
 		parent := filepath.Dir(dir)

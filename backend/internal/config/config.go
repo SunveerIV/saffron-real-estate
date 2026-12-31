@@ -16,10 +16,12 @@ type Config struct {
 }
 
 func Load() (Config, error) {
-	backendDirectory, err := util.FindBackendDirectory()
+	mainDirectory, err := util.FindProjectRoot()
 	if err != nil {
 		return Config{}, err
 	}
+
+	backendDirectory := filepath.Join(mainDirectory, "backend")
 
 	err = godotenv.Load(filepath.Join(backendDirectory, ".env"))
 	if err != nil && !os.IsNotExist(err) {

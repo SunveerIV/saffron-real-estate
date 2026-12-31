@@ -24,10 +24,12 @@ func RunMigrations(pool *pgxpool.Pool) error {
 		return fmt.Errorf("unable to create database driver: %v", err)
 	}
 
-	backendDirectory, err := util.FindBackendDirectory()
+	mainDirectory, err := util.FindProjectRoot()
 	if err != nil {
 		return fmt.Errorf("unable to find backend directory: %w", err)
 	}
+
+	backendDirectory := filepath.Join(mainDirectory, "backend")
 
 	sourceURL := url.URL{
 		Scheme: "file",
