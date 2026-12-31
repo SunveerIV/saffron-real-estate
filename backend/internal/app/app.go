@@ -2,11 +2,13 @@ package app
 
 import (
 	"net/http"
+	"path/filepath"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"saffronreal.estate/backend/internal/handler"
 	"saffronreal.estate/backend/internal/repository"
 	"saffronreal.estate/backend/internal/service"
+	"saffronreal.estate/backend/internal/util"
 )
 
 func New(pool *pgxpool.Pool) http.Handler {
@@ -18,6 +20,17 @@ func New(pool *pgxpool.Pool) http.Handler {
 	buyRequestHandler := handler.NewHouseBuyRequestHandler(buyRequestService)
 
 	mux := http.NewServeMux()
+	if dir, err := util.FindBackendDirectory(); err == nil {
+		dist := filepath.Join(dir, "..", "frontend", "dist")
+		mux.Handle("GET /assets/", http.FileServer(http.Dir(dist)))
+		mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFile(w, r, filepath.Join(dist, "index.html"))
+		})
+	}
+	mux.HandleFunc(
+		"GET /api/v1/house-buy-requests",
+		buyRequestHandler.GetHouseBuyRequests,
+	)
 	mux.HandleFunc(
 		"POST /api/v1/house-buy-requests",
 		buyRequestHandler.NewBuyRequest,

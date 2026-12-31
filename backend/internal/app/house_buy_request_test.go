@@ -38,6 +38,11 @@ func TestPostHouseBuyRequest(t *testing.T) {
 	stored, err := json.Marshal(requests[0])
 	require.NoError(t, err)
 	require.JSONEq(t, string(stored), w.Body.String())
+
+	list := httptest.NewRecorder()
+	router.ServeHTTP(list, httptest.NewRequest(http.MethodGet, buyRequestPath+"?email=buyer@example.com", nil))
+	require.Equal(t, http.StatusOK, list.Code, list.Body.String())
+	require.JSONEq(t, "["+string(stored)+"]", list.Body.String())
 }
 
 func TestBuyRequestBadInput(t *testing.T) {
