@@ -7,6 +7,7 @@ and starts http server.
 
 ## Stack
 
+- React frontend
 - Go 1.27
 - PostgreSQL 18
 - `pgx` for database access
