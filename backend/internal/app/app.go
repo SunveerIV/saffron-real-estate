@@ -5,19 +5,24 @@ import (
 	"path/filepath"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/resend/resend-go/v4"
+	"saffronreal.estate/backend/internal/config"
 	"saffronreal.estate/backend/internal/handler"
 	"saffronreal.estate/backend/internal/repository"
 	"saffronreal.estate/backend/internal/service"
 	"saffronreal.estate/backend/internal/util"
 )
 
-func New(pool *pgxpool.Pool) (http.Handler, error) {
+func New(pool *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
 	userRepository := repository.NewUserRepository(pool)
 	userService := service.NewUserService(userRepository)
 
 	buyRequests := repository.NewHouseBuyRequestRepository(pool)
 	buyRequestService := service.NewHouseBuyRequestService(buyRequests, userService)
 	buyRequestHandler := handler.NewHouseBuyRequestHandler(buyRequestService)
+
+	sendEmailService := service.NewEmailService(resend.NewClient(cfg.ResendApiKey), cfg.SendEmailAddress)
+	sendEmailHandler := handler.NewSendEmailHandler(sendEmailService)
 
 	mux := http.NewServeMux()
 	rootDirectory, err := util.FindProjectRoot()
@@ -44,6 +49,11 @@ func New(pool *pgxpool.Pool) (http.Handler, error) {
 	mux.HandleFunc(
 		"POST /api/v1/house-buy-requests",
 		buyRequestHandler.NewBuyRequest,
+	)
+
+	mux.HandleFunc(
+		"POST /api/v1/auth/magic-link",
+		sendEmailHandler.GetMagicLink,
 	)
 
 	var root http.Handler = mux

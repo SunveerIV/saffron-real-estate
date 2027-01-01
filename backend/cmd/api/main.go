@@ -43,7 +43,7 @@ func run() error {
 		return fmt.Errorf("unable to migrate database: %v", err)
 	}
 
-	handler, err := app.New(mainPool)
+	handler, err := app.New(mainPool, cfg)
 	if err != nil {
 		return fmt.Errorf("unable to create handler: %v", err)
 	}
