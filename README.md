@@ -12,7 +12,27 @@ and starts http server.
 - PostgreSQL 18
 - `pgx` for database access
 - `golang-migrate` for SQL migrations
+- `Resend` for sending emails ([Get your API Key](https://resend.com/))
 - Docker Compose for local services
+
+## Environment setup
+
+Create a `backend/.env` file with the following variables:
+
+```dotenv
+DATABASE_URL=             # PostgreSQL connection string
+MAIN_DATABASE_NAME=       # Application database name
+PORT=                     # HTTP server port
+RESEND_API_KEY=           # Resend API key
+SEND_EMAIL_ADDRESS=       # Sender email address
+```
+
+When running with Docker Compose, `DATABASE_URL`, `MAIN_DATABASE_NAME`,
+and `PORT` are overridden by the values in `compose.yaml`. Only
+`RESEND_API_KEY` and `SEND_EMAIL_ADDRESS` need to be configured in `.env`.
+
+When running locally, existing environment variables take precedence
+over values in `.env`.
 
 ## Run with Docker
 
@@ -40,17 +60,7 @@ Database data persists in the `postgres_data` named volume across restarts.
 
 ## Run locally
 
-Install Go compatible with `backend/go.mod` and run a PostgreSQL 18 instance accessible from your machine.
-
-Create `backend/.env` with a connection string for your local PostgreSQL instance:
-
-```dotenv
-DATABASE_URL=postgres://app:devpassword@localhost:5432/app?sslmode=disable
-MAIN_DATABASE_NAME=<desired name>
-PORT=<port>
-```
-
-The example credentials match Compose, but Compose does not publish PostgreSQL's port to the host. Running the Go process locally requires a separately accessible PostgreSQL instance or a local Compose override that publishes the database port.
+Install Go compatible with `backend/go.mod` and run a PostgreSQL 18 instance accessible from your machine. Running the Go process locally requires a separately accessible PostgreSQL instance or a local Compose override that publishes the database port.
 
 You can set `MAIN_DATABASE_NAME` to anything, but it will modify the database if tables already exist.
 
@@ -74,10 +84,12 @@ Run from `backend/` so the process can find `.env` and the relative `migrations/
     │   ├── app/             # Initialize http handlers
     │   ├── config/          # Environment configuration
     │   ├── db/              # Database creation, pools, and migrations
+    │   ├── email/           # Email templates and rendering
+    │   ├── handler/         # HTTP request and response handling
     │   ├── model/           # User and purchase request models
     │   ├── repository/      # Postgres command executors
-    │   ├── response/        # JSON responses
-    │   ├── service/         # Input validation
-    │   └── util/            # Utility
+    │   ├── response/        # JSON response helpers
+    │   ├── service/         # Business logic and validation
+    │   └── util/            # Shared utilities
     └── migrations/          # Ordered SQL migrations
 ```
