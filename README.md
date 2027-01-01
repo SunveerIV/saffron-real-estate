@@ -25,6 +25,7 @@ MAIN_DATABASE_NAME=       # Application database name
 PORT=                     # HTTP server port
 RESEND_API_KEY=           # Resend API key
 SEND_EMAIL_ADDRESS=       # Sender email address
+FRONTEND_URL=             # URL NOT ending with '/'
 ```
 
 When running with Docker Compose, `DATABASE_URL`, `MAIN_DATABASE_NAME`,
@@ -89,7 +90,9 @@ Run from `backend/` so the process can find `.env` and the relative `migrations/
     │   ├── model/           # User and purchase request models
     │   ├── repository/      # Postgres command executors
     │   ├── response/        # JSON response helpers
+    │   ├── routes/          # API paths
     │   ├── service/         # Business logic and validation
+    │   ├── token/           # Random token generator
     │   └── util/            # Shared utilities
     └── migrations/          # Ordered SQL migrations
 ```
