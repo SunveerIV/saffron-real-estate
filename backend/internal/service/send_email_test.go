@@ -8,11 +8,17 @@ import (
 	"testing"
 
 	"github.com/resend/resend-go/v4"
+	"github.com/stretchr/testify/require"
+	"saffronreal.estate/backend/tests"
 )
 
 func TestSendMagicLinkEmail(t *testing.T) {
 	const from = "login@example.org"
 	const to = "buyer@example.com"
+
+	users := newTestUserService(tests.NewTestDB(t))
+	_, err := users.Create(tests.Ctx, to)
+	require.NoError(t, err)
 
 	for _, tc := range []struct {
 		name    string
@@ -43,9 +49,11 @@ func TestSendMagicLinkEmail(t *testing.T) {
 				t.Fatal(err)
 			}
 			client.BaseURL = baseURL
-			err = NewEmailService(client, from).SendMagicLinkEmail(to)
-			if (err != nil) != tc.wantErr {
-				t.Fatalf("SendMagicLinkEmail returned %v, wantErr %v", err, tc.wantErr)
+			err = NewEmailService(client, from, users).SendMagicLinkEmail(tests.Ctx, to)
+			if tc.wantErr {
+				require.ErrorContains(t, err, "delivery rejected")
+			} else {
+				require.NoError(t, err)
 			}
 		})
 	}

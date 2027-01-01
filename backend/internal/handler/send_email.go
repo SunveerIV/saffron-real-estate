@@ -1,15 +1,17 @@
 package handler
 
 import (
+	"context"
 	"log"
 	"net/http"
+	"time"
 
 	"saffronreal.estate/backend/internal/response"
 	"saffronreal.estate/backend/internal/util"
 )
 
 type emailSender interface {
-	SendMagicLinkEmail(string) error
+	SendMagicLinkEmail(context.Context, string) error
 }
 
 type SendEmailHandler struct {
@@ -40,8 +42,12 @@ func (h *SendEmailHandler) GetMagicLink(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	deliveryCtx := context.WithoutCancel(r.Context())
 	go func(recipient string) {
-		if err := h.service.SendMagicLinkEmail(recipient); err != nil {
+		ctx, cancel := context.WithTimeout(deliveryCtx, 30*time.Second)
+		defer cancel()
+
+		if err := h.service.SendMagicLinkEmail(ctx, recipient); err != nil {
 			log.Printf("failed to send magic link: %v", err)
 		}
 	}(req.Email)

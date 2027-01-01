@@ -11,7 +11,7 @@ import (
 
 func TestParams(t *testing.T) {
 	pool := tests.NewTestDB(t)
-	us := NewUserService(repository.NewUserRepository(pool))
+	us := newTestUserService(pool)
 	hbrs := NewHouseBuyRequestService(repository.NewHouseBuyRequestRepository(pool), us)
 
 	const email = "user@example.com"
@@ -76,7 +76,7 @@ func TestParams(t *testing.T) {
 
 func TestNewUserCreation(t *testing.T) {
 	pool := tests.NewTestDB(t)
-	us := NewUserService(repository.NewUserRepository(pool))
+	us := newTestUserService(pool)
 	hbrs := NewHouseBuyRequestService(repository.NewHouseBuyRequestRepository(pool), us)
 
 	const email = "user@example.com"
@@ -108,7 +108,7 @@ func TestNewUserCreation(t *testing.T) {
 
 func TestMultipleBuyRequestsOnSameUser(t *testing.T) {
 	pool := tests.NewTestDB(t)
-	us := NewUserService(repository.NewUserRepository(pool))
+	us := newTestUserService(pool)
 	hbrs := NewHouseBuyRequestService(repository.NewHouseBuyRequestRepository(pool), us)
 
 	const email = "user@example.com"

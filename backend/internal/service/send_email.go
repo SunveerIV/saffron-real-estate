@@ -1,6 +1,8 @@
 package service
 
 import (
+	"context"
+
 	"github.com/resend/resend-go/v4"
 	"saffronreal.estate/backend/internal/email"
 )
@@ -12,23 +14,30 @@ const (
 type SendEmailService struct {
 	client           *resend.Client
 	sendEmailAddress string
+	users            *UserService
 }
 
-func NewEmailService(client *resend.Client, sendEmailAddress string) *SendEmailService {
+func NewEmailService(client *resend.Client, sendEmailAddress string, users *UserService) *SendEmailService {
 	return &SendEmailService{
 		client:           client,
 		sendEmailAddress: sendEmailAddress,
+		users:            users,
 	}
 }
 
-func (s *SendEmailService) sendEmail(params *resend.SendEmailRequest) error {
-	_, err := s.client.Emails.Send(params)
+func (s *SendEmailService) sendEmail(ctx context.Context, params *resend.SendEmailRequest) error {
+	_, err := s.client.Emails.SendWithContext(ctx, params)
 	return err
 }
 
-func (s *SendEmailService) SendMagicLinkEmail(recipientEmail string) error {
+func (s *SendEmailService) SendMagicLinkEmail(ctx context.Context, recipientEmail string) error {
+	token, err := s.users.GetMagicLinkToken(ctx, recipientEmail)
+	if err != nil {
+		return err
+	}
+
 	body, err := email.RenderMagicLink(email.MagicLinkData{
-		URL:               "https://saffronreal.estate",
+		URL:               "http://localhost:6767/auth/verify?token=" + token,
 		ExpirationMinutes: 15,
 	})
 	if err != nil {
@@ -41,5 +50,5 @@ func (s *SendEmailService) SendMagicLinkEmail(recipientEmail string) error {
 		Subject: MagicLinkSubject,
 		Html:    body,
 	}
-	return s.sendEmail(params)
+	return s.sendEmail(ctx, params)
 }

@@ -14,14 +14,17 @@ import (
 )
 
 func New(pool *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
+	magicLinkTokens := repository.NewMagicLinkTokenRepository(pool)
+	magicLinkTokensService := service.NewMagicLinkTokenService(magicLinkTokens)
+
 	userRepository := repository.NewUserRepository(pool)
-	userService := service.NewUserService(userRepository)
+	userService := service.NewUserService(userRepository, magicLinkTokensService)
 
 	buyRequests := repository.NewHouseBuyRequestRepository(pool)
 	buyRequestService := service.NewHouseBuyRequestService(buyRequests, userService)
 	buyRequestHandler := handler.NewHouseBuyRequestHandler(buyRequestService)
 
-	sendEmailService := service.NewEmailService(resend.NewClient(cfg.ResendApiKey), cfg.SendEmailAddress)
+	sendEmailService := service.NewEmailService(resend.NewClient(cfg.ResendApiKey), cfg.SendEmailAddress, userService)
 	sendEmailHandler := handler.NewSendEmailHandler(sendEmailService)
 
 	mux := http.NewServeMux()

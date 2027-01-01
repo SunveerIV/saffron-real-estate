@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -16,11 +17,13 @@ type testEmailSender struct {
 	recipients chan string
 	release    chan struct{}
 	err        error
+	ctxErr     error
 }
 
-func (s *testEmailSender) SendMagicLinkEmail(recipient string) error {
+func (s *testEmailSender) SendMagicLinkEmail(ctx context.Context, recipient string) error {
 	s.recipients <- recipient
 	<-s.release
+	s.ctxErr = ctx.Err()
 	return s.err
 }
 
@@ -39,8 +42,10 @@ func TestGetMagicLink(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				sender := &testEmailSender{make(chan string, 2), make(chan struct{}), tc.deliveryErr}
+				sender := &testEmailSender{recipients: make(chan string, 2), release: make(chan struct{}), err: tc.deliveryErr}
 				req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/magic-link", strings.NewReader(tc.input))
+				ctx, cancel := context.WithCancel(req.Context())
+				req = req.WithContext(ctx)
 				req.Header.Set("Content-Type", "application/json")
 				w := httptest.NewRecorder()
 				returned := false
@@ -52,8 +57,12 @@ func TestGetMagicLink(t *testing.T) {
 				// Hold delivery open until the handler has returned.
 				synctest.Wait()
 				returnedBeforeDelivery := returned
+				cancel() // Simulate net/http canceling the request after the handler returns.
 				close(sender.release)
 				synctest.Wait()
+				if sender.ctxErr != nil {
+					t.Errorf("request cancellation interrupted delivery: %v", sender.ctxErr)
+				}
 				if !returnedBeforeDelivery {
 					t.Error("handler waited for email delivery")
 				}
