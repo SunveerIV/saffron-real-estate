@@ -2,6 +2,11 @@ package service
 
 import (
 	"github.com/resend/resend-go/v4"
+	"saffronreal.estate/backend/internal/email"
+)
+
+const (
+	MagicLinkSubject = "View Your Property Requests"
 )
 
 type SendEmailService struct {
@@ -21,12 +26,20 @@ func (s *SendEmailService) sendEmail(params *resend.SendEmailRequest) error {
 	return err
 }
 
-func (s *SendEmailService) SendMagicLinkEmail(email string) error {
+func (s *SendEmailService) SendMagicLinkEmail(recipientEmail string) error {
+	body, err := email.RenderMagicLink(email.MagicLinkData{
+		URL:               "https://saffronreal.estate",
+		ExpirationMinutes: 15,
+	})
+	if err != nil {
+		return err
+	}
+
 	params := &resend.SendEmailRequest{
 		From:    s.sendEmailAddress,
-		To:      []string{email},
-		Subject: "Subject",
-		Html:    "<p>Body</p>",
+		To:      []string{recipientEmail},
+		Subject: MagicLinkSubject,
+		Html:    body,
 	}
 	return s.sendEmail(params)
 }
