@@ -12,6 +12,4 @@ button:hover { filter: brightness(.94) }
 button:disabled { opacity: .6; cursor: wait }
 p { margin: 14px 0 0; font-size: 14px; color: #52665f }
 p:empty { display: none }
-article { border-top: 1px solid #dedfd6; margin-top: 18px; padding-top: 16px; overflow-wrap: anywhere }
-article p { margin-top: 5px; white-space: pre-wrap }
 @media (max-width: 730px) { main { grid-template-columns: 1fr } }

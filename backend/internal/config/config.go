@@ -13,6 +13,8 @@ type Config struct {
 	DatabaseURL      string
 	Port             string
 	MainDatabaseName string
+	ResendApiKey     string
+	SendEmailAddress string
 }
 
 func Load() (Config, error) {
@@ -43,9 +45,21 @@ func Load() (Config, error) {
 		return Config{}, errors.New("PORT environment variable not set")
 	}
 
+	resendApiKey := os.Getenv("RESEND_API_KEY")
+	if resendApiKey == "" {
+		return Config{}, errors.New("RESEND_API_KEY environment variable not set")
+	}
+
+	sendEmailAddress := os.Getenv("SEND_EMAIL_ADDRESS")
+	if sendEmailAddress == "" {
+		return Config{}, errors.New("SEND_EMAIL_ADDRESS environment variable not set")
+	}
+
 	return Config{
 		DatabaseURL:      url,
 		MainDatabaseName: mainDatabaseName,
 		Port:             port,
+		ResendApiKey:     resendApiKey,
+		SendEmailAddress: sendEmailAddress,
 	}, nil
 }

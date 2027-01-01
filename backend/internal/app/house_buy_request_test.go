@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"saffronreal.estate/backend/internal/app"
+	"saffronreal.estate/backend/internal/config"
 	"saffronreal.estate/backend/internal/model"
 	"saffronreal.estate/backend/internal/repository"
 	"saffronreal.estate/backend/internal/response"
@@ -19,7 +20,7 @@ const buyRequestPath = "/api/v1/house-buy-requests"
 
 func TestPostHouseBuyRequest(t *testing.T) {
 	pool := tests.NewTestDB(t)
-	router, err := app.New(pool)
+	router, err := app.New(pool, config.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +50,7 @@ func TestPostHouseBuyRequest(t *testing.T) {
 }
 
 func TestBuyRequestBadInput(t *testing.T) {
-	router, err := app.New(tests.NewTestDB(t))
+	router, err := app.New(tests.NewTestDB(t), config.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}

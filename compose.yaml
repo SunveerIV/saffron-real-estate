@@ -16,6 +16,8 @@ services:
   backend:
     build:
       context: ./backend
+    env_file:
+      - ./backend/.env
     environment:
       DATABASE_URL: postgres://app:devpassword@db:5432/app?sslmode=disable
       BACKEND_DIR: /backend

@@ -6,6 +6,7 @@ require (
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/jackc/pgx/v5 v5.14.0
 	github.com/joho/godotenv v1.5.1
+	github.com/resend/resend-go/v4 v4.20.1
 	github.com/stretchr/testify v1.12.1
 )
 

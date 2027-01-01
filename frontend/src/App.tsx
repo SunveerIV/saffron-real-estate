@@ -1,26 +1,14 @@
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import './App.css'
 
 const api = '/api/v1/house-buy-requests'
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-
-interface BuyRequest {
-  id: string
-  address: string
-  first_name: string
-  last_name: string
-  time_received: string
-  price_offered_cents: number
-  comments: string
-}
 
 async function readResponse(response: Response) {
   const data = await response.json()
   if (!response.ok) throw new Error(data.error?.message || 'Request failed.')
-  return data
 }
 
-function NewRequest({ onCreated }: { onCreated: (email: string) => void }) {
+function NewRequest() {
   const [sending, setSending] = useState(false)
   const [confirmation, setConfirmation] = useState('')
 
@@ -42,7 +30,6 @@ function NewRequest({ onCreated }: { onCreated: (email: string) => void }) {
       await readResponse(response)
       form.reset()
       setConfirmation('Request sent.')
-      onCreated(String(fields.email))
     } catch (error) {
       setConfirmation(error instanceof Error ? error.message : 'Could not send request.')
     } finally {
@@ -70,25 +57,26 @@ function NewRequest({ onCreated }: { onCreated: (email: string) => void }) {
 }
 
 export default function App() {
-  const [email, setEmail] = useState('')
-  const [requests, setRequests] = useState<BuyRequest[]>([])
-  const [status, setStatus] = useState('Enter the email used to submit your requests.')
-  const searchId = useRef(0)
+  const [sending, setSending] = useState(false)
+  const [status, setStatus] = useState('Enter your buyer email to receive a sign-in link.')
 
-  async function lookup(buyer: string) {
-    const id = ++searchId.current
-    setEmail(buyer)
-    setRequests([])
-    setStatus('Loading requests…')
+  async function sendMagicLink(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const email = new FormData(event.currentTarget).get('email')
+    setSending(true)
+    setStatus('Sending email…')
     try {
-      const response = await fetch(api + '?' + new URLSearchParams({ email: buyer }))
-      const items: BuyRequest[] = response.status === 404 ? [] : await readResponse(response)
-      if (id !== searchId.current) return
-      setRequests(items)
-      setStatus(items.length ? '' : 'No requests found for this email.')
+      const response = await fetch('/api/v1/auth/magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      await readResponse(response)
+      setStatus('Check your inbox for a sign-in link.')
     } catch (error) {
-      if (id !== searchId.current) return
-      setStatus(error instanceof Error ? error.message : 'Could not load requests.')
+      setStatus(error instanceof Error ? error.message : 'Could not send email.')
+    } finally {
+      setSending(false)
     }
   }
 
@@ -103,33 +91,17 @@ export default function App() {
       </header>
       <h1>Send a Buy Request</h1>
       <main>
-        <NewRequest onCreated={lookup} />
+        <NewRequest />
         <section>
           <h2>View requests</h2>
-          <form id="lookup" onSubmit={event => {
-            event.preventDefault()
-            lookup(email)
-          }}>
+          <form id="lookup" onSubmit={sendMagicLink}>
             <label>
               Buyer email
-              <input name="email" type="email" required value={email} onChange={event => {
-                searchId.current++
-                setEmail(event.target.value)
-                setRequests([])
-                setStatus('')
-              }} />
+              <input name="email" type="email" autoComplete="email" required readOnly={sending} onChange={() => setStatus('')} />
             </label>
-            <button>Find requests</button>
+            <button disabled={sending}>Find requests</button>
           </form>
           <p role="status">{status}</p>
-          {requests.map(item => (
-            <article key={item.id}>
-              <strong>{item.address}</strong>
-              <p>{currency.format(item.price_offered_cents / 100)}</p>
-              <p>{item.first_name} {item.last_name} · {new Date(item.time_received).toLocaleString()}</p>
-              <p>{item.comments}</p>
-            </article>
-          ))}
         </section>
       </main>
     </>
