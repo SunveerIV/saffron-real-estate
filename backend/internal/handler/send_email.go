@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"net/http"
 
 	"saffronreal.estate/backend/internal/response"
@@ -43,7 +42,6 @@ func (h *SendEmailHandler) GetMagicLink(w http.ResponseWriter, r *http.Request) 
 	err = h.service.SendMagicLinkEmail(req.Email)
 	if err != nil {
 		response.Error(w, http.StatusInternalServerError, "internal_error", "error sending email")
-		fmt.Println(err)
 		return
 	}
 
