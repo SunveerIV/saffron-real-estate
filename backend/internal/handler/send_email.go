@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"log"
 	"net/http"
 
 	"saffronreal.estate/backend/internal/response"
@@ -39,11 +40,11 @@ func (h *SendEmailHandler) GetMagicLink(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	err = h.service.SendMagicLinkEmail(req.Email)
-	if err != nil {
-		response.Error(w, http.StatusInternalServerError, "internal_error", "error sending email")
-		return
-	}
+	go func(recipient string) {
+		if err := h.service.SendMagicLinkEmail(recipient); err != nil {
+			log.Printf("failed to send magic link: %v", err)
+		}
+	}(req.Email)
 
-	response.JSON(w, http.StatusCreated, req)
+	response.JSON(w, http.StatusAccepted, req)
 }
