@@ -2,22 +2,40 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 
-	"github.com/jackc/pgx/v5/pgtype"
-	"saffronreal.estate/backend/internal/model"
 	"saffronreal.estate/backend/internal/repository"
+	"saffronreal.estate/backend/internal/token"
 )
 
 type MagicLinkTokenService struct {
 	magicLinkTokens *repository.MagicLinkTokenRepository
+	users           *UserService
 }
 
-func NewMagicLinkTokenService(magicLinkTokens *repository.MagicLinkTokenRepository) *MagicLinkTokenService {
+func NewMagicLinkTokenService(
+	magicLinkTokens *repository.MagicLinkTokenRepository,
+	users *UserService,
+) *MagicLinkTokenService {
 	return &MagicLinkTokenService{
 		magicLinkTokens: magicLinkTokens,
+		users:           users,
 	}
 }
 
-func (s *MagicLinkTokenService) New(ctx context.Context, userUuid pgtype.UUID, tokenHash [32]byte) (*model.MagicLinkToken, error) {
-	return s.magicLinkTokens.New(ctx, userUuid, tokenHash)
+func (s *MagicLinkTokenService) Generate(ctx context.Context, email string) (string, error) {
+	user, err := s.users.Get(ctx, email)
+	if err != nil {
+		return "", err
+	}
+
+	newToken := token.Generate()
+	tokenHash := sha256.Sum256(newToken)
+	_, err = s.magicLinkTokens.New(ctx, user.Id, tokenHash)
+	if err != nil {
+		return "", err
+	}
+
+	return base64.RawURLEncoding.EncodeToString(newToken), nil
 }

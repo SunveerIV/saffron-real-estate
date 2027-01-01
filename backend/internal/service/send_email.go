@@ -14,14 +14,18 @@ const (
 type SendEmailService struct {
 	client           *resend.Client
 	sendEmailAddress string
-	users            *UserService
+	magicLinkTokens  *MagicLinkTokenService
 }
 
-func NewEmailService(client *resend.Client, sendEmailAddress string, users *UserService) *SendEmailService {
+func NewEmailService(
+	client *resend.Client,
+	sendEmailAddress string,
+	magicLinkTokens *MagicLinkTokenService,
+) *SendEmailService {
 	return &SendEmailService{
 		client:           client,
 		sendEmailAddress: sendEmailAddress,
-		users:            users,
+		magicLinkTokens:  magicLinkTokens,
 	}
 }
 
@@ -31,7 +35,7 @@ func (s *SendEmailService) sendEmail(ctx context.Context, params *resend.SendEma
 }
 
 func (s *SendEmailService) SendMagicLinkEmail(ctx context.Context, recipientEmail string) error {
-	token, err := s.users.GetMagicLinkToken(ctx, recipientEmail)
+	token, err := s.magicLinkTokens.Generate(ctx, recipientEmail)
 	if err != nil {
 		return err
 	}
