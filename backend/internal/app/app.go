@@ -24,7 +24,12 @@ func New(pool *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
 	buyRequestService := service.NewHouseBuyRequestService(buyRequests, userService)
 	buyRequestHandler := handler.NewHouseBuyRequestHandler(buyRequestService)
 
-	sendEmailService := service.NewEmailService(resend.NewClient(cfg.ResendApiKey), cfg.SendEmailAddress, magicLinkTokenService)
+	sendEmailService := service.NewEmailService(
+		resend.NewClient(cfg.ResendApiKey),
+		cfg.SendEmailAddress,
+		magicLinkTokenService,
+		cfg.FrontendUrl,
+	)
 	sendEmailHandler := handler.NewSendEmailHandler(sendEmailService)
 
 	mux := http.NewServeMux()

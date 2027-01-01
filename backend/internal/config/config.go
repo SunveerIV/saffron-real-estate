@@ -15,6 +15,7 @@ type Config struct {
 	MainDatabaseName string
 	ResendApiKey     string
 	SendEmailAddress string
+	FrontendUrl      string
 }
 
 func Load() (Config, error) {
@@ -55,11 +56,17 @@ func Load() (Config, error) {
 		return Config{}, errors.New("SEND_EMAIL_ADDRESS environment variable not set")
 	}
 
+	frontendUrl := os.Getenv("FRONTEND_URL")
+	if frontendUrl == "" {
+		return Config{}, errors.New("FRONTEND_URL environment variable not set")
+	}
+
 	return Config{
 		DatabaseURL:      url,
 		MainDatabaseName: mainDatabaseName,
 		Port:             port,
 		ResendApiKey:     resendApiKey,
 		SendEmailAddress: sendEmailAddress,
+		FrontendUrl:      frontendUrl,
 	}, nil
 }

@@ -15,17 +15,20 @@ type SendEmailService struct {
 	client           *resend.Client
 	sendEmailAddress string
 	magicLinkTokens  *MagicLinkTokenService
+	frontendUrl      string
 }
 
 func NewEmailService(
 	client *resend.Client,
 	sendEmailAddress string,
 	magicLinkTokens *MagicLinkTokenService,
+	frontendUrl string,
 ) *SendEmailService {
 	return &SendEmailService{
 		client:           client,
 		sendEmailAddress: sendEmailAddress,
 		magicLinkTokens:  magicLinkTokens,
+		frontendUrl:      frontendUrl,
 	}
 }
 
@@ -41,7 +44,7 @@ func (s *SendEmailService) SendMagicLinkEmail(ctx context.Context, recipientEmai
 	}
 
 	body, err := email.RenderMagicLink(email.MagicLinkData{
-		URL:               "http://localhost:6767/auth/verify?token=" + token,
+		URL:               s.frontendUrl + "auth/verify?token=" + token,
 		ExpirationMinutes: 15,
 	})
 	if err != nil {

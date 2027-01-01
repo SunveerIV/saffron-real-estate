@@ -52,7 +52,7 @@ func TestSendMagicLinkEmail(t *testing.T) {
 				t.Fatal(err)
 			}
 			client.BaseURL = baseURL
-			err = NewEmailService(client, from, tokens).SendMagicLinkEmail(tests.Ctx, to)
+			err = NewEmailService(client, from, tokens, server.URL).SendMagicLinkEmail(tests.Ctx, to)
 			if tc.wantErr {
 				require.ErrorContains(t, err, "delivery rejected")
 			} else {
