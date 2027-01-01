@@ -5,6 +5,7 @@ import (
 
 	"github.com/resend/resend-go/v4"
 	"saffronreal.estate/backend/internal/email"
+	"saffronreal.estate/backend/internal/routes"
 )
 
 const (
@@ -44,7 +45,7 @@ func (s *SendEmailService) SendMagicLinkEmail(ctx context.Context, recipientEmai
 	}
 
 	body, err := email.RenderMagicLink(email.MagicLinkData{
-		URL:               s.frontendUrl + "auth/verify?token=" + token,
+		URL:               s.frontendUrl + routes.AuthVerifyPath + "?token=" + token,
 		ExpirationMinutes: 15,
 	})
 	if err != nil {
