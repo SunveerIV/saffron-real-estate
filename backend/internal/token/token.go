@@ -1,11 +1,11 @@
 package token
 
-import (
-	"crypto/rand"
-)
+import "crypto/rand"
+
+const Size = 32
 
 func Generate() []byte {
-	b := make([]byte, 32)
+	b := make([]byte, Size)
 	rand.Read(b)
 	return b
 }

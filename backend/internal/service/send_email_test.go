@@ -9,7 +9,6 @@ import (
 
 	"github.com/resend/resend-go/v4"
 	"github.com/stretchr/testify/require"
-	"saffronreal.estate/backend/internal/repository"
 	"saffronreal.estate/backend/tests"
 )
 
@@ -19,7 +18,7 @@ func TestSendMagicLinkEmail(t *testing.T) {
 
 	pool := tests.NewTestDB(t)
 	users := newTestUserService(pool)
-	tokens := NewMagicLinkTokenService(repository.NewMagicLinkTokenRepository(pool), users)
+	tokens := newTestMagicLinkTokenService(pool, users)
 	_, err := users.Create(tests.Ctx, to)
 	require.NoError(t, err)
 

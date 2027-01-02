@@ -1,7 +1,9 @@
 package app
 
 import (
+	"net"
 	"net/http"
+	"net/url"
 	"path/filepath"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -9,6 +11,7 @@ import (
 	"saffronreal.estate/backend/internal/config"
 	"saffronreal.estate/backend/internal/handler"
 	"saffronreal.estate/backend/internal/repository"
+	"saffronreal.estate/backend/internal/routes"
 	"saffronreal.estate/backend/internal/service"
 	"saffronreal.estate/backend/internal/util"
 )
@@ -18,7 +21,17 @@ func New(pool *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
 	userService := service.NewUserService(userRepository)
 
 	magicLinkTokens := repository.NewMagicLinkTokenRepository(pool)
-	magicLinkTokenService := service.NewMagicLinkTokenService(magicLinkTokens, userService)
+	sessionRepository := repository.NewSessionRepository(pool)
+	sessionService := service.NewSessionService(sessionRepository)
+	magicLinkTokenService := service.NewMagicLinkTokenService(magicLinkTokens, userService, sessionService)
+
+	frontend, err := url.Parse(cfg.FrontendUrl)
+	if err != nil {
+		return nil, err
+	}
+	host := frontend.Hostname()
+	localHTTP := frontend.Scheme == "http" && (host == "localhost" || net.ParseIP(host).IsLoopback())
+	authHandler := handler.NewAuthHandler(magicLinkTokenService, !localHTTP)
 
 	buyRequests := repository.NewHouseBuyRequestRepository(pool)
 	buyRequestService := service.NewHouseBuyRequestService(buyRequests, userService)
@@ -62,6 +75,10 @@ func New(pool *pgxpool.Pool, cfg config.Config) (http.Handler, error) {
 	mux.HandleFunc(
 		"POST /api/v1/auth/magic-link",
 		sendEmailHandler.GetMagicLink,
+	)
+	mux.HandleFunc(
+		"GET "+routes.AuthVerifyPath,
+		authHandler.Verify,
 	)
 
 	var root http.Handler = mux
